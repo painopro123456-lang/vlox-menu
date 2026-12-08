@@ -29,8 +29,6 @@ public abstract class ScreenMixin {
         graphics.fill(0, 0, 2, height, 0x664A6079);
         graphics.fill(width - 2, 0, width, height, 0x664A6079);
         graphics.fill(0, height - 2, width, height, 0x664A6079);
-        graphics.fill(14, 14, 42, 15, accent);
-        graphics.fill(14, 14, 15, 42, accent);
     }
 
     @Inject(method = "extractRenderState", at = @At("TAIL"))
@@ -39,9 +37,17 @@ public abstract class ScreenMixin {
         if (!VloxUiConfig.isEnabled()) return;
         int width = graphics.guiWidth();
         int height = graphics.guiHeight();
-        graphics.fill(0, height - 3, width, height - 2, 0x554A6079);
-        graphics.fill(0, 2, width, 3, 0x554A6079);
 
+        // Shared screen chrome: restrained glass rails, corner marks and a footer.
+        graphics.fill(0, 2, width, 3, 0x554A6079);
+        graphics.fill(0, height - 3, width, height - 2, 0x554A6079);
+        graphics.fill(12, 12, 44, 13, UiPalette.accent());
+        graphics.fill(12, 12, 13, 34, UiPalette.accent());
+        graphics.fill(width - 44, height - 13, width - 12, height - 12, 0x665A7898);
+        graphics.fill(width - 13, height - 34, width - 12, height - 12, 0x665A7898);
+
+        // The title screen receives a dedicated identity panel; other screens
+        // keep their vanilla layout while sharing the same component treatment.
         if ((Object) this instanceof TitleScreen) {
             int panelLeft = Math.max(12, width / 2 - 104);
             int panelRight = Math.min(width - 12, width / 2 + 104);
