@@ -25,15 +25,15 @@ public abstract class AbstractButtonMixin {
         boolean enabled = button.isActive();
         boolean hovered = enabled && button.isHoveredOrFocused();
 
-        int fill = !enabled ? 0xB8141D29 : hovered ? 0xF02A3D53 : UiPalette.PANEL;
+        int fill = !enabled ? 0xA9E4EAF0 : hovered ? UiPalette.PANEL_HOVER : UiPalette.PANEL;
         int edge = hovered ? UiPalette.accent() : UiPalette.OUTLINE;
 
         graphics.fill(x + 1, y + 2, x + width + 1, y + height + 2, UiPalette.SHADOW);
         graphics.fill(x, y, x + width, y + height, edge);
         graphics.fill(x + 1, y + 1, x + width - 1, y + height - 1, fill);
-        graphics.fill(x + 2, y + 2, x + width - 2, y + 3, hovered ? UiPalette.accent() : 0x665A7898);
+        graphics.fill(x + 2, y + 2, x + width - 2, y + 3, hovered ? UiPalette.accent() : 0xBFFFFFFF);
 
-        int textColor = !enabled ? 0xFF718096 : hovered ? 0xFFFFFFFF : UiPalette.TEXT;
+        int textColor = !enabled ? 0xFF8493A3 : UiPalette.TEXT;
         graphics.centeredText(Minecraft.getInstance().font, button.getMessage(),
                 x + width / 2, y + (height - 8) / 2, textColor);
         ci.cancel();
