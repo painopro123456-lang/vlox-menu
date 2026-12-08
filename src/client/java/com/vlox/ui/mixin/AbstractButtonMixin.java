@@ -22,7 +22,7 @@ public abstract class AbstractButtonMixin {
         int y = button.getY();
         int width = button.getWidth();
         int height = button.getHeight();
-        boolean enabled = button.active;
+        boolean enabled = button.isActive();
         boolean hovered = enabled && button.isHoveredOrFocused();
 
         int fill = !enabled ? 0xB8141D29 : hovered ? 0xF02A3D53 : UiPalette.PANEL;
