@@ -45,6 +45,18 @@ public abstract class ScreenMixin {
             graphics.fill(cardLeft + 1, cardTop + 3, cardLeft + 2, cardBottom - 2, 0x887F96AC);
             graphics.fill(cardRight - 2, cardTop + 3, cardRight - 1, cardBottom - 2, 0x887F96AC);
         }
+        graphics.fill(0, 0, 2, height, 0x664A6079);
+        graphics.fill(width - 2, 0, width, height, 0x664A6079);
+        graphics.fill(0, height - 2, width, height, 0x664A6079);
+    }
+
+    @Inject(method = "extractRenderState", at = @At("HEAD"))
+    private void vloxui$drawNavigationRail(GuiGraphicsExtractor graphics, int mouseX, int mouseY,
+                                           float partialTick, CallbackInfo ci) {
+        if (!VloxUiConfig.isEnabled()) return;
+        int width = graphics.guiWidth();
+        int height = graphics.guiHeight();
+        int accent = UiPalette.accent();
         // A dedicated navigation rail gives common vanilla menus a
         // consistent Vlox layout without replacing or intercepting controls.
         if (width >= 420 && !((Object) this instanceof TitleScreen)
@@ -79,9 +91,6 @@ public abstract class ScreenMixin {
             graphics.fill(20, height - 27, 76, height - 26, 0x557F96AC);
         }
 
-        graphics.fill(0, 0, 2, height, 0x664A6079);
-        graphics.fill(width - 2, 0, width, height, 0x664A6079);
-        graphics.fill(0, height - 2, width, height, 0x664A6079);
     }
 
     @Inject(method = "extractRenderState", at = @At("TAIL"))
