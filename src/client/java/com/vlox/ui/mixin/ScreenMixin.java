@@ -5,6 +5,7 @@ import com.vlox.ui.VloxUiConfig;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.network.chat.Component;
 import org.spongepowered.asm.mixin.Mixin;
@@ -26,6 +27,24 @@ public abstract class ScreenMixin {
 
         int accent = UiPalette.accent();
         graphics.fill(0, 0, width, 2, accent);
+
+        // Dedicated container/inventory framing, drawn before the vanilla
+        // container contents so every slot and control remains interactive.
+        if ((Object) this instanceof AbstractContainerScreen<?>) {
+            int left = (width - 176) / 2;
+            int top = (height - 166) / 2;
+            int cardLeft = Math.max(4, left - 12);
+            int cardTop = Math.max(4, top - 12);
+            int cardRight = Math.min(width - 4, left + 188);
+            int cardBottom = Math.min(height - 4, top + 178);
+            graphics.fill(cardLeft + 2, cardTop + 3, cardRight + 2, cardBottom + 3, UiPalette.SHADOW);
+            graphics.fill(cardLeft, cardTop, cardRight, cardBottom, UiPalette.OUTLINE);
+            graphics.fill(cardLeft + 1, cardTop + 1, cardRight - 1, cardBottom - 1, UiPalette.INK);
+            graphics.fill(cardLeft + 1, cardTop + 1, cardRight - 1, cardTop + 3, accent);
+            graphics.fill(cardLeft + 1, cardBottom - 2, cardRight - 1, cardBottom - 1, 0x887F96AC);
+            graphics.fill(cardLeft + 1, cardTop + 3, cardLeft + 2, cardBottom - 2, 0x887F96AC);
+            graphics.fill(cardRight - 2, cardTop + 3, cardRight - 1, cardBottom - 2, 0x887F96AC);
+        }
         graphics.fill(0, 0, 2, height, 0x664A6079);
         graphics.fill(width - 2, 0, width, height, 0x664A6079);
         graphics.fill(0, height - 2, width, height, 0x664A6079);
