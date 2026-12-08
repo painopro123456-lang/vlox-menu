@@ -28,6 +28,6 @@ jobs:
       - name: Upload mod JAR
         uses: actions/upload-artifact@v4
         with:
-          name: Vlox-UI-Overhaul-1.0.0
+          name: Vlox-UI-Overhaul-1.1.0
           path: build/libs/*.jar
           if-no-files-found: error
