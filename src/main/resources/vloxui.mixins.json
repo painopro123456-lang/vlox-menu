@@ -3,10 +3,8 @@
   "package": "com.vlox.ui.mixin",
   "compatibilityLevel": "JAVA_25",
   "client": [
-    "ScreenMixin",
     "AbstractButtonMixin",
-    "AbstractWidgetMixin",
-    "HudMixin"
+    "AbstractWidgetMixin"
   ],
   "injectors": {
     "defaultRequire": 1
