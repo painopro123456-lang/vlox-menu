@@ -2,6 +2,13 @@
   "required": true,
   "package": "com.vlox.ui.mixin",
   "compatibilityLevel": "JAVA_25",
-  "client": ["ScreenMixin", "AbstractButtonMixin", "AbstractWidgetMixin"],
-  "injectors": { "defaultRequire": 1 }
+  "client": [
+    "ScreenMixin",
+    "AbstractButtonMixin",
+    "AbstractWidgetMixin",
+    "HudMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
 }
