@@ -6,7 +6,6 @@ import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
-import org.lwjgl.glfw.GLFW;
 
 public final class VloxUiClient implements ClientModInitializer {
     public static final String MOD_ID = "vloxui";
@@ -17,7 +16,7 @@ public final class VloxUiClient implements ClientModInitializer {
         VloxUiConfig.load();
         toggleTheme = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                 "key.vloxui.toggle_theme",
-                GLFW.GLFW_KEY_F8,
+                65, // SDL_SCANCODE_F8
                 KeyMapping.Category.MISC
         ));
         ClientLifecycleEvents.CLIENT_STARTED.register(client -> VloxUiConfig.apply());
