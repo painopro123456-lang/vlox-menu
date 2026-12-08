@@ -2,8 +2,11 @@ package com.vlox.ui.mixin;
 
 import com.vlox.ui.UiPalette;
 import com.vlox.ui.VloxUiConfig;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.network.chat.Component;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -38,5 +41,19 @@ public abstract class ScreenMixin {
         int height = graphics.guiHeight();
         graphics.fill(0, height - 3, width, height - 2, 0x554A6079);
         graphics.fill(0, 2, width, 3, 0x554A6079);
+
+        if ((Object) this instanceof TitleScreen) {
+            int panelLeft = Math.max(12, width / 2 - 104);
+            int panelRight = Math.min(width - 12, width / 2 + 104);
+            graphics.fill(panelLeft + 2, 8, panelRight + 2, 38, UiPalette.SHADOW);
+            graphics.fill(panelLeft, 6, panelRight, 36, UiPalette.PANEL);
+            graphics.fill(panelLeft, 6, panelRight, 7, UiPalette.accent());
+            graphics.fill(panelLeft, 6, panelLeft + 2, 36, UiPalette.accent());
+            graphics.fill(panelLeft, 35, panelRight, 36, UiPalette.OUTLINE);
+            graphics.centeredText(Minecraft.getInstance().font,
+                    Component.literal("VLOX"), width / 2, 12, UiPalette.TEXT);
+            graphics.centeredText(Minecraft.getInstance().font,
+                    Component.literal("A cleaner Minecraft interface"), width / 2, 24, UiPalette.MUTED);
+        }
     }
 }
