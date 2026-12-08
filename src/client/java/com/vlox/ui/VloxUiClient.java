@@ -4,7 +4,6 @@ import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.minecraft.client.KeyMapping;
-import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
 public final class VloxUiClient implements ClientModInitializer {
@@ -23,10 +22,6 @@ public final class VloxUiClient implements ClientModInitializer {
         net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (toggleTheme.consumeClick()) {
                 VloxUiConfig.toggleEnabled();
-                if (client.player != null) {
-                    client.player.displayClientMessage(Component.literal(
-                            VloxUiConfig.isEnabled() ? "Vlox UI: enabled" : "Vlox UI: disabled"), true);
-                }
             }
         });
     }
