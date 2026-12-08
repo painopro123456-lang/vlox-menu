@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "vloxui",
+  "version": "${version}",
+  "name": "Vlox UI Overhaul",
+  "description": "A cohesive, configurable visual redesign for Minecraft screens and interface elements.",
+  "authors": ["Vlox"],
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": { "client": ["com.vlox.ui.VloxUiClient"] },
+  "mixins": ["vloxui.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "~26.2",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}
