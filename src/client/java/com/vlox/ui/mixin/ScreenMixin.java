@@ -45,6 +45,40 @@ public abstract class ScreenMixin {
             graphics.fill(cardLeft + 1, cardTop + 3, cardLeft + 2, cardBottom - 2, 0x887F96AC);
             graphics.fill(cardRight - 2, cardTop + 3, cardRight - 1, cardBottom - 2, 0x887F96AC);
         }
+        // A dedicated navigation rail gives common vanilla menus a
+        // consistent Vlox layout without replacing or intercepting controls.
+        if (width >= 420 && !((Object) this instanceof TitleScreen)
+                && !((Object) this instanceof AbstractContainerScreen<?>)) {
+            Screen current = (Screen) (Object) this;
+            String simple = current.getClass().getSimpleName();
+            String section = "MENU";
+            if (simple.contains("Options") || simple.contains("Settings")
+                    || simple.contains("Controls") || simple.contains("Language")
+                    || simple.contains("Accessibility") || simple.contains("Sound")
+                    || simple.contains("Video")) section = "SETTINGS";
+            else if (simple.contains("Multiplayer") || simple.contains("Server")) section = "SERVERS";
+            else if (simple.contains("World") || simple.contains("Realm")) section = "WORLDS";
+            else if (simple.contains("Chat")) section = "CHAT";
+            else if (simple.contains("Pause")) section = "PAUSED";
+
+            int railRight = 86;
+            graphics.fill(10, 42, railRight + 2, height - 18, UiPalette.SHADOW);
+            graphics.fill(8, 40, railRight, height - 20, UiPalette.OUTLINE);
+            graphics.fill(9, 41, railRight - 1, height - 21, UiPalette.INK);
+            graphics.fill(9, 41, railRight - 1, 43, accent);
+            graphics.centeredText(Minecraft.getInstance().font,
+                    Component.literal("VLOX"), 48, 52, UiPalette.TEXT);
+            graphics.fill(22, 68, 74, 69, 0x557F96AC);
+            graphics.fill(22, 78, 28, 84, accent);
+            graphics.fill(32, 80, 68, 81, 0x887F96AC);
+            graphics.centeredText(Minecraft.getInstance().font,
+                    Component.literal(section), 48, 96, UiPalette.TEXT);
+            graphics.fill(20, 110, 76, 111, 0x557F96AC);
+            graphics.centeredText(Minecraft.getInstance().font,
+                    Component.literal("INTERFACE"), 48, height - 38, UiPalette.MUTED);
+            graphics.fill(20, height - 27, 76, height - 26, 0x557F96AC);
+        }
+
         graphics.fill(0, 0, 2, height, 0x664A6079);
         graphics.fill(width - 2, 0, width, height, 0x664A6079);
         graphics.fill(0, height - 2, width, height, 0x664A6079);
