@@ -2,11 +2,10 @@ package com.vlox.ui;
 
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
-import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.minecraft.client.KeyMapping;
-import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.lwjgl.glfw.GLFW;
 
 public final class VloxUiClient implements ClientModInitializer {
@@ -16,7 +15,7 @@ public final class VloxUiClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         VloxUiConfig.load();
-        toggleTheme = KeyBindingHelper.registerKeyBinding(new KeyMapping(
+        toggleTheme = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                 "key.vloxui.toggle_theme",
                 GLFW.GLFW_KEY_F8,
                 KeyMapping.Category.MISC
@@ -33,7 +32,7 @@ public final class VloxUiClient implements ClientModInitializer {
         });
     }
 
-    public static ResourceLocation id(String path) {
-        return ResourceLocation.fromNamespaceAndPath(MOD_ID, path);
+    public static Identifier id(String path) {
+        return Identifier.fromNamespaceAndPath(MOD_ID, path);
     }
 }
