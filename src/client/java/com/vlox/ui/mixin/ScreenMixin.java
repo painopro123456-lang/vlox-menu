@@ -18,7 +18,8 @@ public abstract class ScreenMixin {
 
         int width = graphics.guiWidth();
         int height = graphics.guiHeight();
-        graphics.fill(0, 0, width, height, 0x16040A12);
+        int shadeAlpha = Math.max(10, Math.min(72, Math.round(VloxUiConfig.backgroundDim() * 60.0f)));
+        graphics.fill(0, 0, width, height, (shadeAlpha << 24) | 0x00040A12);
 
         int accent = UiPalette.accent();
         graphics.fill(0, 0, width, 2, accent);
