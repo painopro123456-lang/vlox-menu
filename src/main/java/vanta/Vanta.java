@@ -146,8 +146,8 @@ public final class Vanta implements ClientModInitializer {
 
     private void tick(Minecraft minecraft) {
         while (menuKey.consumeClick()) {
-            if (minecraft.screen == null) {
-                minecraft.setScreen(new Menu());
+            if (minecraft.gui.screen() == null) {
+                minecraft.gui.setScreen(new Menu());
             }
         }
 
