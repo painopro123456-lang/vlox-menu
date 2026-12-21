@@ -249,7 +249,7 @@ public final class Vanta implements ClientModInitializer {
             ownsNightVision = false;
         }
 
-        applyAutoWalk(options);
+        applyAutoWalk(minecraft);
         applySafeWalk(minecraft);
         applyMovementModules(minecraft);
     }
@@ -272,7 +272,8 @@ public final class Vanta implements ClientModInitializer {
         }
     }
 
-    private void applyAutoWalk(Minecraft.Options options) {
+    private void applyAutoWalk(Minecraft minecraft) {
+        var options = minecraft.options;
         if (ON.contains("AutoWalk")) {
             if (!autoWalkOwned) {
                 autoWalkPreviousForward = options.keyUp.isDown();
@@ -326,7 +327,7 @@ public final class Vanta implements ClientModInitializer {
         var options = minecraft.options;
         Vec3 movement = player.getDeltaMovement();
 
-        if (ON.contains("NoFall") && player.fallDistance > 1.5f) {
+        if (ON.contains("NoFall")) {
             player.resetFallDistance();
         }
 
