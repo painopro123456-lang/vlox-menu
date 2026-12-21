@@ -17,6 +17,7 @@ public final class Menu extends Screen {
 
     private EditBox search;
     private String selectedModule;
+    private String selectedCategory = "Movement";
 
     private int panelLeft;
     private int panelTop;
@@ -49,13 +50,11 @@ public final class Menu extends Screen {
     private List<String> filteredModules() {
         String query = search == null ? "" : search.getValue().toLowerCase(Locale.ROOT);
         List<String> result = new ArrayList<>();
-
-        for (String name : Vanta.MODULES.keySet()) {
+        for (String name : Vanta.CATEGORIES.getOrDefault(selectedCategory, List.of())) {
             if (name.toLowerCase(Locale.ROOT).contains(query)) {
                 result.add(name);
             }
         }
-
         return result;
     }
 
@@ -81,31 +80,54 @@ public final class Menu extends Screen {
         graphics.text(font, "Vanta", panelLeft + 20, panelTop + 18, 0xFFFFFFFF);
         graphics.text(
                 font,
-                Vanta.ON.size() + " enabled",
+                Vanta.ON.size() + " enabled  |  " + Vanta.MODULES.size() + " modules",
                 panelLeft + 20,
                 panelTop + 39,
                 0xFFA9ADB8
         );
 
+        renderCategoryTabs(graphics, mouseX, mouseY);
+
         if (selectedModule == null) {
             renderModuleGrid(graphics, mouseX, mouseY);
         } else {
-            renderSettings(graphics, mouseX, mouseY);
+            renderSettings(graphics);
         }
 
         super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+    }
+
+    private void renderCategoryTabs(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+        int x = panelLeft + 18;
+        int y = panelTop + 60;
+        int tabWidth = Math.min(142, (panelWidth - 36) / Math.max(1, Vanta.CATEGORIES.size()));
+        for (String category : Vanta.CATEGORIES.keySet()) {
+            boolean selected = selectedCategory.equals(category);
+            graphics.fill(
+                    x, y, x + tabWidth - 6, y + 22,
+                    selected ? ACCENT : 0xFF303540
+            );
+            graphics.centeredText(
+                    font,
+                    category,
+                    x + (tabWidth - 6) / 2,
+                    y + 7,
+                    selected ? 0xFF07130C : 0xFFFFFFFF
+            );
+            x += tabWidth;
+        }
     }
 
     private void renderModuleGrid(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
         List<String> modules = filteredModules();
 
         int contentLeft = panelLeft + 18;
-        int contentTop = panelTop + 66;
+        int contentTop = panelTop + 91;
         int contentWidth = panelWidth - 36;
         int gap = 10;
         int columns = Math.max(1, Math.min(4, (contentWidth + gap) / 190));
         int cardWidth = (contentWidth - gap * (columns - 1)) / columns;
-        int cardHeight = 126;
+        int cardHeight = 122;
 
         for (int index = 0; index < modules.size(); index++) {
             String name = modules.get(index);
@@ -126,8 +148,10 @@ public final class Menu extends Screen {
                     enabled ? ACCENT : 0x35FFFFFF
             );
 
-            int iconColor = enabled ? ACCENT : 0xFF414653;
-            graphics.fill(x + 14, y + 14, x + 48, y + 48, iconColor);
+            graphics.fill(
+                    x + 14, y + 14, x + 48, y + 48,
+                    enabled ? ACCENT : 0xFF414653
+            );
             graphics.centeredText(
                     font,
                     name.substring(0, 1),
@@ -152,15 +176,16 @@ public final class Menu extends Screen {
                         && font.width(description + "...") > maxDescriptionWidth) {
                     description = description.substring(0, description.length() - 1);
                 }
-                description = description + "...";
+                description += "...";
             }
             graphics.text(font, description, x + 12, y + 61, 0xFFA9ADB8);
 
-            int buttonY = y + cardHeight - 30;
+            int buttonY = y + cardHeight - 28;
             int half = (cardWidth - 30) / 2;
-            graphics.fill(x + 10, buttonY, x + 10 + half, buttonY + 20, 0xFF353A45);
+            graphics.fill(x + 10, buttonY, x + 10 + half, buttonY + 19, 0xFF353A45);
             graphics.centeredText(
-                    font, "Options",
+                    font,
+                    "Options",
                     x + 10 + half / 2,
                     buttonY + 6,
                     0xFFFFFFFF
@@ -168,7 +193,7 @@ public final class Menu extends Screen {
 
             int stateLeft = x + 20 + half;
             int stateColor = enabled ? ACCENT : 0xFFFF5D6C;
-            graphics.fill(stateLeft, buttonY, x + cardWidth - 10, buttonY + 20, stateColor);
+            graphics.fill(stateLeft, buttonY, x + cardWidth - 10, buttonY + 19, stateColor);
             graphics.centeredText(
                     font,
                     enabled ? "Enabled" : "Disabled",
@@ -183,28 +208,22 @@ public final class Menu extends Screen {
                     font,
                     "No modules match your search.",
                     panelLeft + panelWidth / 2,
-                    panelTop + 120,
+                    panelTop + 130,
                     0xFFA9ADB8
             );
         }
     }
 
-    private void renderSettings(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+    private void renderSettings(GuiGraphicsExtractor graphics) {
         String name = selectedModule;
         int left = panelLeft + 24;
-        int top = panelTop + 76;
+        int top = panelTop + 94;
 
         graphics.fill(left, top, left + 72, top + 24, 0xFF353A45);
         graphics.centeredText(font, "Back", left + 36, top + 7, 0xFFFFFFFF);
 
         graphics.text(font, name, left, top + 48, 0xFFFFFFFF);
-        graphics.text(
-                font,
-                Vanta.MODULES.get(name),
-                left,
-                top + 70,
-                0xFFA9ADB8
-        );
+        graphics.text(font, Vanta.MODULES.get(name), left, top + 70, 0xFFA9ADB8);
 
         int toggleY = top + 108;
         boolean enabled = Vanta.ON.contains(name);
@@ -223,45 +242,70 @@ public final class Menu extends Screen {
         if ("Zoom".equals(name)) {
             int settingY = toggleY + 56;
             graphics.text(font, "Zoom field of view", left, settingY, 0xFFFFFFFF);
-
-            graphics.fill(left, settingY + 22, left + 32, settingY + 48, 0xFF353A45);
-            graphics.centeredText(font, "-", left + 16, settingY + 31, 0xFFFFFFFF);
-
-            graphics.fill(left + 44, settingY + 22, left + 86, settingY + 48, 0xFF252831);
-            graphics.centeredText(
-                    font,
-                    Integer.toString(Vanta.zoomFov),
-                    left + 65,
-                    settingY + 31,
-                    0xFFFFFFFF
-            );
-
-            graphics.fill(left + 98, settingY + 22, left + 130, settingY + 48, 0xFF353A45);
-            graphics.centeredText(font, "+", left + 114, settingY + 31, 0xFFFFFFFF);
-            graphics.text(
-                    font,
-                    "Lower values zoom in further. Default: 30.",
+            drawStepper(
+                    graphics,
                     left,
-                    settingY + 60,
-                    0xFFA9ADB8
+                    settingY + 22,
+                    Integer.toString(Vanta.zoomFov),
+                    "Lower values zoom in further."
             );
-        } else if ("Fullbright".equals(name)) {
+        } else if ("Speed".equals(name)) {
+            int settingY = toggleY + 56;
+            graphics.text(font, "Movement multiplier", left, settingY, 0xFFFFFFFF);
+            drawStepper(
+                    graphics,
+                    left,
+                    settingY + 22,
+                    String.format(Locale.ROOT, "%.2fx", Vanta.speedMultiplier),
+                    "Multiplayer servers can correct client movement."
+            );
+        } else if ("ESP".equals(name) || "Tracers".equals(name)
+                || "Nametags".equals(name)) {
+            int settingY = toggleY + 56;
+            graphics.text(font, "Entity overlay range", left, settingY, 0xFFFFFFFF);
+            drawStepper(
+                    graphics,
+                    left,
+                    settingY + 22,
+                    Vanta.espRange + " blocks",
+                    "Changes the maximum distance displayed."
+            );
+        } else if ("NoFall".equals(name)) {
             graphics.text(
                     font,
-                    "Uses Night Vision and leaves an existing effect alone.",
+                    "This resets local fall distance only. The server remains authoritative.",
                     left,
                     toggleY + 58,
-                    0xFFA9ADB8
+                    0xFFFFC857
             );
         } else {
             graphics.text(
                     font,
-                    "No additional settings for this module.",
+                    "Module settings are saved automatically.",
                     left,
                     toggleY + 58,
                     0xFFA9ADB8
             );
         }
+    }
+
+    private void drawStepper(
+            GuiGraphicsExtractor graphics,
+            int left,
+            int top,
+            String value,
+            String hint
+    ) {
+        graphics.fill(left, top, left + 32, top + 26, 0xFF353A45);
+        graphics.centeredText(font, "-", left + 16, top + 8, 0xFFFFFFFF);
+
+        graphics.fill(left + 44, top, left + 126, top + 26, 0xFF252831);
+        graphics.centeredText(font, value, left + 85, top + 8, 0xFFFFFFFF);
+
+        graphics.fill(left + 138, top, left + 170, top + 26, 0xFF353A45);
+        graphics.centeredText(font, "+", left + 154, top + 8, 0xFFFFFFFF);
+
+        graphics.text(font, hint, left, top + 38, 0xFFA9ADB8);
     }
 
     @Override
@@ -271,7 +315,7 @@ public final class Menu extends Screen {
 
         if (selectedModule != null) {
             int left = panelLeft + 24;
-            int top = panelTop + 76;
+            int top = panelTop + 94;
 
             if (inside(mouseX, mouseY, left, top, left + 72, top + 24)) {
                 selectedModule = null;
@@ -284,29 +328,37 @@ public final class Menu extends Screen {
                 return true;
             }
 
-            if ("Zoom".equals(selectedModule)) {
-                int settingY = toggleY + 56;
-                if (inside(mouseX, mouseY, left, settingY + 22, left + 32, settingY + 48)) {
-                    Vanta.setZoomFov(Vanta.zoomFov - 2);
-                    return true;
-                }
-                if (inside(mouseX, mouseY, left + 98, settingY + 22, left + 130, settingY + 48)) {
-                    Vanta.setZoomFov(Vanta.zoomFov + 2);
-                    return true;
-                }
+            int settingY = toggleY + 56;
+            if (inside(mouseX, mouseY, left, settingY + 22, left + 32, settingY + 48)) {
+                adjustSetting(selectedModule, -1);
+                return true;
             }
-
+            if (inside(mouseX, mouseY, left + 138, settingY + 22, left + 170, settingY + 48)) {
+                adjustSetting(selectedModule, 1);
+                return true;
+            }
             return super.mouseClicked(event, doubled);
+        }
+
+        int tabWidth = Math.min(142, (panelWidth - 36) / Math.max(1, Vanta.CATEGORIES.size()));
+        int tabX = panelLeft + 18;
+        int tabY = panelTop + 60;
+        for (String category : Vanta.CATEGORIES.keySet()) {
+            if (inside(mouseX, mouseY, tabX, tabY, tabX + tabWidth - 6, tabY + 22)) {
+                selectedCategory = category;
+                return true;
+            }
+            tabX += tabWidth;
         }
 
         List<String> modules = filteredModules();
         int contentLeft = panelLeft + 18;
-        int contentTop = panelTop + 66;
+        int contentTop = panelTop + 91;
         int contentWidth = panelWidth - 36;
         int gap = 10;
         int columns = Math.max(1, Math.min(4, (contentWidth + gap) / 190));
         int cardWidth = (contentWidth - gap * (columns - 1)) / columns;
-        int cardHeight = 126;
+        int cardHeight = 122;
 
         for (int index = 0; index < modules.size(); index++) {
             String name = modules.get(index);
@@ -314,22 +366,32 @@ public final class Menu extends Screen {
             int row = index / columns;
             int x = contentLeft + column * (cardWidth + gap);
             int y = contentTop + row * (cardHeight + gap);
-            int buttonY = y + cardHeight - 30;
+            int buttonY = y + cardHeight - 28;
             int half = (cardWidth - 30) / 2;
 
-            if (inside(mouseX, mouseY, x + 10, buttonY, x + 10 + half, buttonY + 20)) {
+            if (inside(mouseX, mouseY, x + 10, buttonY, x + 10 + half, buttonY + 19)) {
                 selectedModule = name;
                 return true;
             }
 
             int stateLeft = x + 20 + half;
-            if (inside(mouseX, mouseY, stateLeft, buttonY, x + cardWidth - 10, buttonY + 20)) {
+            if (inside(mouseX, mouseY, stateLeft, buttonY, x + cardWidth - 10, buttonY + 19)) {
                 Vanta.toggle(name);
                 return true;
             }
         }
 
         return super.mouseClicked(event, doubled);
+    }
+
+    private void adjustSetting(String module, int direction) {
+        switch (module) {
+            case "Zoom" -> Vanta.setZoomFov(Vanta.zoomFov - direction * 2);
+            case "Speed" -> Vanta.setSpeedMultiplier(Vanta.speedMultiplier + direction * 0.05);
+            case "ESP", "Tracers", "Nametags" -> Vanta.setEspRange(Vanta.espRange + direction * 4);
+            default -> {
+            }
+        }
     }
 
     private static boolean inside(
