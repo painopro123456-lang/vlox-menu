@@ -1,0 +1,41 @@
+plugins {
+    id 'net.fabricmc.fabric-loom' version '1.17.18'
+}
+
+def mc = findProperty('mc') ?: '26.2'
+def fabricApi = mc == '26.3' ? '0.170.0+26.3' : '0.161.2+26.2'
+
+group = 'vanta'
+version = "1.0.0+${mc}"
+
+base {
+    archivesName = 'vanta'
+}
+
+processResources {
+    inputs.property 'mc', mc
+    filesMatching('fabric.mod.json') {
+        expand(mc: mc)
+    }
+}
+
+repositories {
+    mavenCentral()
+    maven { url = 'https://maven.fabricmc.net/' }
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${mc}"
+    modImplementation 'net.fabricmc:fabric-loader:0.19.5'
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${fabricApi}"
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(25)
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = 25
+}
