@@ -1,0 +1,149 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vanta ClickGUI</title>
+<meta name="claude:search" content="An interactive Minecraft-style hack client ClickGUI mockup with a large rounded mod menu, category tabs, search, module settings, keybinds, accent themes, a HUD and an animated background. Visual demo only.">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--a:#3ddc84;--card:#ffffff12;--dim:#a9adb8;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}[hidden]{display:none!important}html,body{height:100%;margin:0}
+body{font:600 14px Nunito,sans-serif;color:#fff;background:#111318;overflow:hidden;display:grid;place-items:center}
+canvas{position:fixed;inset:0;width:100%;height:100%}
+#win{position:relative;width:min(820px,94%);height:min(560px,80%);display:flex;flex-direction:column;gap:14px;padding:20px;background:#17191fe6;border-radius:28px;backdrop-filter:blur(14px);box-shadow:0 24px 70px #000a;transition:.2s}
+#win.gone{opacity:0;transform:scale(.95);visibility:hidden}
+header{display:flex;flex-wrap:wrap;gap:10px;align-items:center}h1{font-size:24px;margin:0 auto 0 4px}h2{margin:4px 0;font-size:26px}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer;border:0;border-radius:99px;background:var(--card);padding:8px 16px}
+button:hover{filter:brightness(1.3)}
+#tabs{display:flex;flex-wrap:wrap;gap:6px}#tabs [aria-pressed=true]{background:#fff;color:#17191f}
+#q{width:170px;background:var(--card);border:0;border-radius:99px;padding:8px 16px}
+#list,#side{flex:1;min-height:0;overflow:auto}
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));grid-auto-rows:max-content;gap:12px}
+.card{background:var(--card);border-radius:20px;padding:12px;display:grid;gap:8px;justify-items:stretch;text-align:center}
+.icon{width:52px;height:52px;margin:auto;display:grid;place-items:center;border-radius:18px;background:#0005;font-size:24px}
+.state{background:#ff5d6c;color:#2b0509;font-weight:800}.state[aria-pressed=true]{background:var(--a);color:#052412}
+#side label{display:block;background:var(--card);border-radius:16px;padding:12px 16px;margin:10px 0}
+select{width:100%;background:#22252d;border:0;border-radius:10px;padding:8px}input{accent-color:var(--a)}input[type=range]{width:100%}
+p{color:var(--dim)}.sw{width:28px;height:28px;padding:0;margin:14px 6px 0 0}
+#mark,.hud{position:fixed;top:calc(8px + env(safe-area-inset-top,0px));text-shadow:0 1px 4px #000;pointer-events:none}
+#mark{left:12px}.hud{right:12px;text-align:right;color:var(--a)}
+#open{position:fixed;bottom:calc(10px + env(safe-area-inset-bottom,0px));background:#17191f;white-space:nowrap}
+:focus-visible{outline:2px solid var(--a)}
+#win{border:1px solid #ffffff17}
+button,.card{transition:transform .15s,background .15s,box-shadow .15s,filter .15s}button:active{transform:scale(.96)}
+.card{border:1px solid #ffffff0d}.card:hover{transform:translateY(-3px);background:#ffffff1c}
+.card.on{border-color:var(--a);box-shadow:inset 0 -30px 40px -30px var(--a)}.card.on .icon{background:var(--a)}
+#list{padding-top:4px;scrollbar-width:thin;scrollbar-color:#ffffff30 transparent}
+#side{width:min(520px,100%);align-self:center}
+#side input[type=checkbox]{appearance:none;width:40px;height:22px;border-radius:99px;background:#ffffff30;vertical-align:middle;margin:0 8px 0 0;cursor:pointer}
+#side input[type=checkbox]::before{content:'';display:block;width:16px;height:16px;margin:3px;border-radius:50%;background:#fff;transition:.15s}
+#side input[type=checkbox]:checked{background:var(--a)}#side input[type=checkbox]:checked::before{translate:18px}
+#count{color:var(--dim);font-size:12px}#list .none{grid-column:1/-1;text-align:center;color:var(--dim)}
+@media(max-width:700px){#win{height:84%}.hud{display:none}#q{width:100%}}
+#win{width:min(960px,96%);height:min(600px,84%);display:grid;grid-template:minmax(0,1fr)/200px minmax(0,1fr);padding:0;overflow:hidden}
+header{flex-direction:column;flex-wrap:nowrap;align-items:stretch;padding:20px 14px;background:#0007;overflow:auto}h1{font-size:34px;margin:0 8px 8px}#count{display:block}
+#q{width:100%;order:1;margin-top:auto}#tabs{flex-direction:column}#tabs button{text-align:left;padding:12px 16px;border-radius:14px;background:none;font-size:16px}#tabs [aria-pressed=true]{background:var(--a);color:#07130c}
+#list,#side{padding:20px}#list{grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px}
+.card{border-radius:24px;padding:18px 14px 14px;font-size:17px;background:linear-gradient(#ffffff1a,#ffffff08)}
+.card.on{background:linear-gradient(color-mix(in srgb,var(--a) 45%,#17191f),#1b1e25)}
+.icon{width:84px;height:84px;border-radius:50%;background:#0006}.icon svg{width:44px;height:44px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.card.on .icon svg{stroke:#07130c}
+.card>button{font-size:13px}.state{padding:11px}
+@media(max-width:700px){#win{height:84%;grid-template:auto minmax(0,1fr)/minmax(0,1fr)}header{flex-direction:row;flex-wrap:wrap;padding:12px}h1{font-size:24px}#tabs{flex-direction:row;flex-wrap:wrap}#tabs button{padding:6px 10px;font-size:13px}}
+#win{width:min(900px,96%);height:min(570px,84%);grid-template-columns:140px minmax(0,1fr);border-radius:20px}
+header{padding:12px 10px;gap:8px}h1{font-size:22px}#tabs button{padding:7px 10px;font-size:13px}
+#list,#side{padding:12px}#list{grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}
+.card{font-size:13px;padding:10px 8px 8px;border-radius:14px;gap:5px}.icon{width:44px;height:44px}.icon svg{width:24px;height:24px}.card>button{font-size:11px;padding:5px}
+@media(max-width:700px){#win{height:84%;grid-template-columns:minmax(0,1fr)}#q{margin:0}}
+#tabs{display:none!important}#win{grid-template:auto minmax(0,1fr)/minmax(0,1fr)!important}
+header{flex-direction:row!important;flex-wrap:wrap!important;align-items:center!important}h1{margin:0 auto 0 4px!important}#count{display:inline!important;margin-left:6px}#q{width:min(320px,100%)!important;order:0!important;margin:0!important}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<canvas id="bg" aria-hidden="true"></canvas>
+<div id="mark"></div><div class="hud" id="hud"></div>
+<div id="win"><header><h1>Vanta <span id="count"></span></h1><div id="tabs"></div><input id="q" type="search" placeholder="Search" aria-label="Search modules"></header><div id="list"></div><aside id="side" hidden></aside></div>
+<button id="open">Show or hide menu (Right Shift)</button>
+<script>
+const $=i=>document.getElementById(i),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const cats={Combat:{KillAura:'Attacks nearby targets.',Velocity:'Changes knockback taken.',AutoTotem:'Keeps a totem in your offhand.',Criticals:'Turns hits into critical hits.',Reach:'Extends attack distance.',AutoClicker:'Clicks while you hold attack.',BowAim:'Aims your bow.',AntiBot:'Ignores fake players.',TriggerBot:'Attacks what you aim at.',AutoWeapon:'Switches to your best weapon.'},Movement:{Flight:'Fly in survival.',Sprint:'Sprints automatically.',NoFall:'Prevents fall damage.',Step:'Walks up full blocks.',Speed:'Moves faster.',Jesus:'Walks on water.',Spider:'Climbs walls.',ElytraFly:'Boosts elytra flight.',AutoWalk:'Keeps walking forward.',SafeWalk:'Stops you at edges.'},Render:{ESP:'Highlights entities through walls.',Fullbright:'Removes darkness.',Tracers:'Draws lines to entities.',Zoom:'Zooms the camera.',Nametags:'Larger name labels.',Freecam:'Moves the camera freely.',Chams:'Colors entities through walls.',XRay:'Shows ores through stone.',NoWeather:'Hides rain and snow.',LowFire:'Lowers the fire overlay.'},Player:{AutoEat:'Eats when hungry.',FastPlace:'Places blocks faster.',AutoTool:'Picks the best tool.',ChestSteal:'Empties chests quickly.',AutoArmor:'Equips your best armor.',AutoFish:'Reels in and recasts.',Scaffold:'Places blocks under you.',AutoRespawn:'Respawns right away.',FastBreak:'Breaks blocks faster.'},Client:{HUD:'Shows the watermark.',ArrayList:'Lists enabled modules.',Particles:'Animates the background.',Keystrokes:'Shows pressed keys.',Coordinates:'Shows your position.',Clock:'Shows the time.',FPSCounter:'Shows frames per second.',ArmorStatus:'Shows armor durability.'}};
+const specs={KillAura:[['Range',3,6,4],['Mode',['Single','Switch','Multi']],['Players only',true]],Velocity:[['Horizontal %',0,100,0],['Vertical %',0,100,100]],Reach:[['Blocks',3,6,3]],Flight:[['Speed',1,10,3],['Mode',['Vanilla','Glide','Creative']]],Speed:[['Multiplier',1,5,2]],ESP:[['Mode',['Box','Outline','Glow']]],Zoom:[['Factor',2,10,4],['Smooth',true]],Fullbright:[['Gamma',1,10,8]],Tracers:[['Line width',1,5,2]],AutoEat:[['Hunger level',1,19,14]]};
+let cfg={};try{cfg=JSON.parse(localStorage.getItem('vanta'))||{}}catch(e){}
+const vals=cfg.vals||{},on=new Set(cfg.on||['Sprint','Fullbright','HUD','ArrayList','Particles']);
+if(!cfg.v2)on.add('Particles');
+let cat='Combat',sel='KillAura',binding=null;
+if(!cfg.v4)delete cfg.accent;
+const save=()=>{try{localStorage.setItem('vanta',JSON.stringify({v2:1,v3:1,v4:1,on:[...on],vals,accent:cfg.accent}))}catch(e){}};
+function toggle(m){on.has(m)?on.delete(m):on.add(m);save();render();side()}
+const paths={TriggerBot:'M12 4a8 8 0 100 16 8 8 0 000-16zM12 1v7M12 16v7M1 12h7M16 12h7',AutoWeapon:'M5 19L19 5M14 4h6v6M4 16l4 4',AutoWalk:'M4 12h15M13 6l6 6-6 6',SafeWalk:'M3 10h10v11M17 4v8M17 16v.1',NoWeather:'M7 15a4 4 0 010-8 6 6 0 0111 2 3 3 0 010 6M3 3l18 18',LowFire:'M12 3c1 5 6 6 6 11a6 6 0 01-12 0c0-3 2-4 3-6 0 2 1 3 2 3 1-2 1-5 1-8z',AutoRespawn:'M5 12a7 7 0 102-5M7 2v5h5',FastBreak:'M3 8c5-5 12-5 18 0M12 6v15M5 17l-2 2M19 17l2 2',FPSCounter:'M4 20V10M10 20V4M16 20v-7M22 20V8',ArmorStatus:'M8 3l4 2 4-2 5 5-3 3v10H6V11L3 8z',AutoClicker:'M6 3l12 10-6 1-3 7z',BowAim:'M5 3c14 3 14 15 0 18M5 3v18M3 12h18',AntiBot:'M5 8h14v11H5zM12 4v4M9 13v.1M15 13v.1M3 3l18 18',Jesus:'M3 16q3-3 6 0t6 0 6 0M3 21q3-3 6 0t6 0 6 0M12 3v8',Spider:'M9 9h6v6H9zM9 10L4 6M9 14l-5 4M15 10l5-4M15 14l5 4',ElytraFly:'M12 6C6 7 4 13 4 20c5-2 8-6 8-14 0 8 3 12 8 14 0-7-2-13-8-14',Freecam:'M3 7h12v10H3zM15 11l6-4v10l-6-4',Chams:'M12 3a4 4 0 100 8 4 4 0 000-8zM5 21c0-10 14-10 14 0z',XRay:'M12 2l9 10-9 10-9-10zM12 8l4 4-4 4-4-4z',AutoArmor:'M12 3l8 3c0 8-3 13-8 15-5-2-8-7-8-15z',AutoFish:'M15 3v12a5 5 0 01-10 0v-3l3 3',Scaffold:'M4 14h7v7H4zM13 14h7v7h-7zM8 3h8v7H8z',Keystrokes:'M9 3h6v6H9zM3 13h6v6H3zM9 13h6v6H9zM15 13h6v6h-6z',Coordinates:'M12 22s7-8 7-13a7 7 0 10-14 0c0 5 7 13 7 13zM12 9v.1',Clock:'M12 3a9 9 0 100 18 9 9 0 000-18zM12 7v5l4 2',KillAura:'M4 20l12-12V4h4v4L8 20M4 14l6 6',Velocity:'M4 12h13M12 6l6 6-6 6M21 5v14',AutoTotem:'M12 3a3 3 0 100 6 3 3 0 000-6zM4 11l8 2 8-2M9 14v7h6v-7',Criticals:'M12 2l2 7 7-2-5 5 5 5-7-2-2 7-2-7-7 2 5-5-5-5 7 2z',Reach:'M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4',Flight:'M3 6c8 0 9 6 9 12 0-6 1-12 9-12-1 7-5 8-9 8s-8-1-9-8',Sprint:'M5 6l6 6-6 6M13 6l6 6-6 6',NoFall:'M3 11a9 9 0 0118 0zM3 11l9 10 9-10M12 11v10',Step:'M3 20h6v-5h6v-5h6V5',Speed:'M13 2L4 14h7l-1 8 9-12h-7z',ESP:'M3 8V3h5M16 3h5v5M21 16v5h-5M8 21H3v-5M9 9h6v6H9z',Fullbright:'M12 8a4 4 0 100 8 4 4 0 000-8zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1 1M18 18l1 1M19 5l-1 1M6 18l-1 1',Tracers:'M12 21L4 5M12 21V3M12 21l8-16',Zoom:'M10 3a7 7 0 100 14 7 7 0 000-14zM15 15l6 6',Nametags:'M3 4h9l9 9-8 8-10-10zM8 8v.1',AutoEat:'M12 7c-9-5-11 8-4 13 2 1 2 0 4 0s2 1 4 0c7-5 5-18-4-13zM12 7c0-3 1-4 3-5',FastPlace:'M12 3l8 4v10l-8 4-8-4V7zM4 7l8 4 8-4M12 11v10',AutoTool:'M4 8c5-6 11-6 16 0M12 4v17',ChestSteal:'M3 9a4 4 0 014-4h10a4 4 0 014 4v11H3zM3 11h18M10 11v3h4v-3',HUD:'M3 4h18v14H3zM8 22h8M7 8h5',ArrayList:'M8 6h13M11 12h10M14 18h7',Particles:'M6 6v.1M18 8v.1M10 13v.1M17 18v.1M5 19v.1M13 4v.1'};
+function icon(m){const d=el('div','icon');d.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+paths[m]+'"/></svg>';return d}
+let opts=false;
+const icons={Combat:'⚔️',Movement:'👟',Render:'👁️',Player:'🎒',Client:'⚙️'};
+function render(){
+ const q=$('q').value.toLowerCase(),all=Object.values(cats).flatMap(Object.keys);
+ $('tabs').replaceChildren(...Object.keys(cats).map(c=>{const b=el('button','',c);b.setAttribute('aria-pressed',c===cat);b.onclick=()=>{cat=c;opts=false;$('q').value='';render()};return b}));
+ const names=all.filter(m=>m.toLowerCase().includes(q.trim()));
+ $('list').replaceChildren(...names.map(m=>{const d=el('div','card'+(on.has(m)?' on':'')),o=el('button','','Options'),b=el('button','state',on.has(m)?'Enabled':'Disabled');
+  b.setAttribute('aria-pressed',on.has(m));b.setAttribute('aria-label',m);b.onclick=()=>{toggle(m);$('list').querySelector(`[aria-label="${m}"]`)?.focus({preventScroll:true})};o.onclick=()=>{sel=m;opts=true;side();render()};
+  d.append(icon(m),el('div','',m),o,b);return d}));
+ [...$('list').children].forEach((d,i)=>d.oncontextmenu=e=>{e.preventDefault();sel=names[i];opts=true;side();render()});
+ if(!names.length)$('list').append(el('p','none','No modules match. Try a shorter search.'));
+ $('count').textContent=on.size+' on';
+ $('list').hidden=opts;$('side').hidden=!opts;
+ $('hud').replaceChildren(...(on.has('ArrayList')?[...on].sort((a,b)=>b.length-a.length).map(n=>el('div','',n)):[]));
+ $('mark').hidden=!on.has('HUD');
+}
+const defs={KillAura:'Automatically attacks mobs or players that come close to you.',Velocity:'Changes how far you get knocked back when hit.',AutoTotem:'Moves a Totem of Undying into your offhand so it can save you.',Criticals:'Makes your hits count as critical hits, which deal extra damage.',Reach:'Lets you hit things from farther away than normal.',AutoClicker:'Clicks for you again and again while you hold attack.',BowAim:'Points your bow at a target for you.',AntiBot:'Stops combat modules from targeting fake players.',TriggerBot:'Attacks as soon as your crosshair is on a target.',AutoWeapon:'Switches to your strongest weapon when you fight.',Flight:'Lets you fly around, even in survival.',Sprint:'Keeps you sprinting so you never have to hold the key.',NoFall:'Stops you from taking damage when you fall.',Step:'Walks up full blocks without jumping.',Speed:'Makes you move faster than normal.',Jesus:'Lets you walk on top of water.',Spider:'Lets you climb straight up walls.',ElytraFly:'Gives you more speed and control with an elytra.',AutoWalk:'Holds the forward key for you.',SafeWalk:'Stops you from walking off the edge of a block.',ESP:'Draws outlines around mobs and players so you can see them through walls.',Fullbright:'Lights up caves and night so you can see without torches.',Tracers:'Draws lines from your screen to nearby mobs and players.',Zoom:'Zooms in so you can see far away.',Nametags:'Makes name labels bigger and easier to read.',Freecam:'Moves the camera around while your character stays still.',Chams:'Colors mobs and players so they show through walls.',XRay:'Hides ordinary blocks so you can spot ores.',NoWeather:'Hides rain and snow so the view stays clear.',LowFire:'Lowers the flames on your screen when you are burning.',AutoEat:'Eats food for you when your hunger gets low.',FastPlace:'Places blocks faster while you hold the button.',AutoTool:'Picks the best tool for the block you are mining.',ChestSteal:'Takes everything out of a chest quickly.',AutoArmor:'Puts on your best armor automatically.',AutoFish:'Reels in when a fish bites, then casts again.',Scaffold:'Places blocks under your feet as you walk, making a bridge.',AutoRespawn:'Respawns you right after you die.',FastBreak:'Breaks blocks faster than normal.',HUD:'Shows the client name and info on your screen.',ArrayList:'Lists the modules you have turned on.',Particles:'Shows moving dots behind the menu.',Keystrokes:'Shows which movement keys and mouse buttons you press.',Coordinates:'Shows your X, Y and Z position.',Clock:'Shows the current time on screen.',FPSCounter:'Shows how many frames per second the game is running.',ArmorStatus:'Shows how much durability your armor has left.'};
+function side(){
+ const s=$('side'),info=Object.assign({},...Object.values(cats));
+ const back=el('button','','Back');back.onclick=()=>{opts=false;render()};
+ s.replaceChildren(back,el('h2','',sel),el('p','',defs[sel]),el('p','',on.has(sel)?'Currently on':'Currently off'));
+ (specs[sel]||[]).forEach(([n,a,b,c])=>{const k=sel+'.'+n,l=el('label');let i;const v=vals[k]??(Array.isArray(a)?a[0]:typeof a==='boolean'?a:c);
+  if(Array.isArray(a)){i=el('select');a.forEach(o=>i.append(new Option(o)));i.value=v;l.append(n,i)}
+  else if(typeof a==='boolean'){i=el('input');i.type='checkbox';i.checked=v;l.append(i,' '+n)}
+  else{i=el('input');i.type='range';i.min=a;i.max=b;i.value=v;const t=el('span','',n+': '+v);l.append(t,i);i.addEventListener('input',()=>t.textContent=n+': '+i.value)}
+  i.addEventListener('input',()=>{vals[k]=i.type==='checkbox'?i.checked:i.value;save()});s.append(l)});
+ const key=vals[sel+'.key'],bt=el('button','bind',binding===sel?'Press a key (Esc clears)':'Keybind: '+(key?key.toUpperCase():'none'));
+ bt.onclick=()=>{binding=sel;side()};s.append(bt);
+}
+$('q').oninput=()=>{opts=false;render()};
+const flip=()=>$('win').classList.toggle('gone');$('open').onclick=flip;
+addEventListener('keydown',e=>{
+ if(binding){e.preventDefault();vals[binding+'.key']=e.key==='Escape'?'':e.key.toLowerCase();binding=null;save();side();return}
+ if(e.code==='ShiftRight')return flip();
+ if(e.key==='Escape'&&opts){opts=false;render();return}
+ if(e.repeat||e.target.matches('input,select'))return;
+ Object.values(cats).flatMap(Object.keys).forEach(m=>{if(vals[m+'.key']===e.key.toLowerCase())toggle(m)});
+});
+const accent=c=>document.documentElement.style.setProperty('--a',c);if(cfg.accent)accent(cfg.accent);
+const cv=$('bg'),x=cv.getContext('2d'),dots=Array.from({length:70},()=>({x:Math.random(),y:Math.random(),u:(Math.random()-.5)/4000,v:(Math.random()-.5)/4000}));
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;let frames=0,last=performance.now(),fps=60;
+function scene(t){
+ const W=cv.width,H=cv.height,g=H*.62,num=(k,d)=>+(vals[k]??d),acc=getComputedStyle(document.documentElement).getPropertyValue('--a');
+ x.save();x.globalAlpha=1;
+ if(on.has('Zoom')){const f=1+(num('Zoom.Factor',4)-1)*.12;x.translate(W/2,g);x.scale(f,f);x.translate(-W/2,-g)}
+ const sky=x.createLinearGradient(0,0,0,g);sky.addColorStop(0,'#3d63b8');sky.addColorStop(1,'#a9c8f0');x.fillStyle=sky;x.fillRect(0,0,W,g);
+ x.fillStyle='#35633f';for(let i=0;i<W;i+=64){const h=40+32*Math.round(2+2*Math.sin(i/190));x.fillRect(i,g-h,64,h)}
+ x.fillStyle='#4f8f46';x.fillRect(0,g,W,18);x.fillStyle='#6b4c35';x.fillRect(0,g+18,W,H-g);
+ const mobs=[.12,.5,.86].map((p,i)=>({x:W*p+Math.sin(t/1400+i*2)*W*.07,y:g+14+i%2*24,n:['Zombie','Creeper','Steve'][i],c:['#5b8c5a','#62c454','#3aa6b9'][i]}));
+ mobs.forEach(m=>{x.fillStyle=m.c;x.fillRect(m.x-16,m.y-72,32,24);x.fillRect(m.x-12,m.y-48,24,48)});
+ x.fillStyle='rgba(2,4,14,'+(on.has('Fullbright')?.6*(1-num('Fullbright.Gamma',8)/10):.6)+')';x.fillRect(0,0,W,H);
+ x.strokeStyle=x.fillStyle=acc;
+ mobs.forEach((m,i)=>{
+  if(on.has('ESP')){x.lineWidth=2;const mode=vals['ESP.Mode']||'Box';x.shadowColor=acc;x.shadowBlur=mode==='Glow'?18:0;x.strokeRect(m.x-20,m.y-76,40,80);x.shadowBlur=0}
+  if(on.has('Tracers')){x.lineWidth=num('Tracers.Line width',2);x.beginPath();x.moveTo(W/2,H);x.lineTo(m.x,m.y-36);x.stroke()}
+  if(on.has('Nametags')){x.font='700 16px Nunito,sans-serif';x.textAlign='center';x.fillText(m.n,m.x,m.y-84)}
+  if(on.has('KillAura')&&i===Math.floor(t/600)%3){x.lineWidth=3;x.beginPath();x.ellipse(m.x,m.y,34,10,0,0,7);x.stroke()}
+ });
+ x.restore();
+}
+(function loop(t=last){
+ if(cv.width!==innerWidth||cv.height!==innerHeight){cv.width=innerWidth;cv.height=innerHeight}
+ x.clearRect(0,0,cv.width,cv.height);
+ scene(calm?0:t);
+ frames++;if(t-last>500){fps=Math.round(frames*1000/(t-last));frames=0;last=t}
+ $('mark').textContent='Vanta  '+fps+' fps';
+ if(on.has('Particles')){x.fillStyle=x.strokeStyle=getComputedStyle(document.documentElement).getPropertyValue('--a');
+  dots.forEach((d,i)=>{if(!calm){d.x=(d.x+d.u+1)%1;d.y=(d.y+d.v+1)%1}const X=d.x*cv.width,Y=d.y*cv.height;x.globalAlpha=.7;x.fillRect(X,Y,2,2);
+   dots.slice(i+1).forEach(o=>{const D=Math.hypot(X-o.x*cv.width,Y-o.y*cv.height);if(D<130){x.globalAlpha=(1-D/130)*.3;x.beginPath();x.moveTo(X,Y);x.lineTo(o.x*cv.width,o.y*cv.height);x.stroke()}})})}
+ requestAnimationFrame(loop);
+})();
+render();side();
+</script>
